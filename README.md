@@ -1,98 +1,133 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 🚀 NestJS Backend Application for Task Management with RBAC
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Project Overview
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+This is a **RESTful API** built on the **NestJS** framework (Node.js/TypeScript), designed for comprehensive task management.
 
-## Description
+The core features include a complete **JWT-based authentication** system and **Role-Based Access Control (RBAC)** with explicit **role inheritance logic** (e.g., `ADMIN` inherits the permissions of `MANAGER` and `USER`).
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## ✨ Key Features
 
-```bash
-$ npm install
+- **Full Authentication Cycle:** User registration, login, and token-based access.
+- **Secure Passwords:** Password hashing using **`bcrypt`** with Salting.
+- **Authorization:** Route protection enforced via **JWT (JSON Web Tokens)**.
+- **Task Management (CRUD):** Functionality for creating, reading, updating, and deleting tasks.
+- **RBAC with Inheritance:** Custom Guards and decorators enforce access control based on a defined hierarchy of roles (`USER` \< `MANAGER` \< `ADMIN`).
+- **Data Validation:** Strict validation of incoming data using DTOs and **`class-validator`**.
+- **Database:** Utilizes **TypeORM** for robust database interaction (SQLite for development).
+
+---
+
+## 🛠️ Technologies
+
+| Category           | Technology                            |
+| :----------------- | :------------------------------------ |
+| **Framework**      | NestJS (TypeScript, Node.js)          |
+| **ORM**            | TypeORM                               |
+| **Database**       | SQLite (Dev), PostgreSQL/MySQL (Prod) |
+| **Authentication** | Passport.js (Local Strategy)          |
+| **Authorization**  | Passport.js (JWT Strategy)            |
+| **Hashing**        | bcryptjs                              |
+| **Configuration**  | @nestjs/config                        |
+
+---
+
+## ⚙️ Setup and Running Locally
+
+### Prerequisites
+
+- Node.js (v18+ recommended)
+- npm
+
+### Installation Steps
+
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/vladislav2590/vvazhenin-d440a823-5d17-4414-b957-7298dea866c2.git
+    cd vvazhenin-d440a823-5d17-4414-b957-7298dea866c2
+    ```
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
+3.  **Configure Environment Variables:**
+    Create a **`.env`** file in the project root and populate it with the necessary values.
+
+### Example `.env`
+
+```env
+# General Settings
+PORT=3000
+
+# JWT Settings
+# Must be long and complex
+JWT_SECRET="YOUR_SUPER_SECURE_AND_LONG_SECRET_KEY"
+# Token expiration time (e.g., 15m, 1h, 7d)
+JWT_EXPIRATION_TIME=15m
+
+# Database Settings (for SQLite, this is usually enough)
+# DB_TYPE=sqlite
+# DB_NAME=db.sqlite
 ```
 
-## Compile and run the project
+### Running the Application
 
-```bash
-# development
-$ npm run start
+| Command             | Description                                                        |
+| :------------------ | :----------------------------------------------------------------- |
+| `npm run start:dev` | Starts the application in development mode with **hot-reloading**. |
+| `npm run build`     | Compiles the TypeScript project to the `dist` folder.              |
+| `npm run start`     | Runs the compiled application from the `dist` folder (Production). |
 
-# watch mode
-$ npm run start:dev
+---
 
-# production mode
-$ npm run start:prod
+## 🔑 Authentication and Roles
+
+### JWT Payload
+
+Upon successful login, the generated token contains the minimal information required for identification and authorization:
+
+```json
+{
+  "sub": 1, // User ID (Standard subject field)
+  "username": "user_login",
+  "role": "admin" // User's base role
+}
 ```
 
-## Run tests
+### Role Hierarchy (RBAC Inheritance)
 
-```bash
-# unit tests
-$ npm run test
+The custom Guards enforce access based on the following role hierarchy:
 
-# e2e tests
-$ npm run test:e2e
+| Role     | Inherited Permissions       |
+| :------- | :-------------------------- |
+| `VIEWER` | `VIEWER`                    |
+| `EDITOR` | `EDITOR`, `VIEWER`          |
+| `ADMIN`  | `ADMIN`, `EDITOR`, `VIEWER` |
 
-# test coverage
-$ npm run test:cov
-```
+---
 
-## Deployment
+## 🗺️ Core API Endpoints
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+All endpoints are accessible via the base URL (e.g., `http://localhost:3000`).
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Authentication (`/auth`)
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+| Method | Endpoint      | Description                    | Protection |
+| :----- | :------------ | :----------------------------- | :--------- |
+| `POST` | `/auth/login` | Logs in a user. Returns a JWT. | None       |
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+you can use the following POST body to get access token
+`{"username": "darkset", "password": "qwerty"}`
 
-## Resources
+### Tasks (`/tasks`)
 
-Check out a few resources that may come in handy when working with NestJS:
+Protected routes require the JWT to be passed in the header: `Authorization: Bearer <token>`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Method   | Endpoint     | Description                     | Protection | Required Roles |
+| :------- | :----------- | :------------------------------ | :--------- | :------------- |
+| `GET`    | `/tasks`     | Retrieves all the tasks.        | JWT        | `VIEWER`       |
+| `POST`   | `/tasks`     | Creates a new task.             | JWT        | `EDITOR`       |
+| `PUT`    | `/tasks/:id` | Updates an existing task by ID. | JWT        | `EDITOR`       |
+| `DELETE` | `/tasks/:id` | Deletes a task by ID.           | JWT        | `ADMIN`        |
